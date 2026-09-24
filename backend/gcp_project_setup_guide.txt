@@ -1,0 +1,38 @@
+Excellent. Let's create a new, clean project to make sure we have a fresh start. Please follow these steps carefully.
+
+**Step 1: Create a New Google Cloud Project**
+
+1.  **Go to the Google Cloud Console:** https://console.cloud.google.com/
+2.  In the top-left corner, next to the Google Cloud logo, you will see a project dropdown menu. Click on it.
+3.  A dialog will appear. In the top-right of the dialog, click on **"New Project"**.
+4.  Give your project a name, for example, `MyCoachingApp`, and click **"Create"**.
+5.  Wait for the project to be created. Make sure your new project is selected in the project dropdown menu at the top of the page.
+
+**Step 2: Enable the Generative Language API**
+
+1.  With your new project selected, go to the API library by clicking this link: https://console.cloud.google.com/apis/library
+2.  In the search bar, type `Generative Language API` and press Enter.
+3.  Click on the "Generative Language API" from the search results.
+4.  Click the **"Enable"** button.
+
+**Step 3: Create a New API Key**
+
+1.  Go to the "Credentials" page by clicking this link: https://console.cloud.google.com/apis/credentials
+2.  Click on **"+ Create Credentials"** at the top of the page, and then select **"API key"**.
+3.  A new API key will be created. Click the copy icon to copy the key and save it somewhere safe.
+
+**Step 4: Set Up Billing**
+
+1.  This is the most important step. You need to link a billing account to your new project.
+2.  Go to the "Billing" section by clicking this link: https://console.cloud.google.com/billing
+3.  If you don't have a billing account, you will need to create one. You will have to provide a payment method (like a credit card). Google often provides free credits for new accounts.
+4.  Once you have a billing account, you need to link it to your new project. You can do this from the billing page. Look for an option to "Link a project" or manage the linked projects for your billing account.
+
+**Step 5: Update Your `.env` File**
+
+1.  Open the `.env` file in your `backend` directory.
+2.  Replace the old `GEMINI_API_KEY` with your new API key from Step 3.
+
+After you have completed all these steps, restart the project. This should finally resolve the quota issue.
+
+Please take your time with these steps, and let me know if you have any questions at any point. I will be here to help.

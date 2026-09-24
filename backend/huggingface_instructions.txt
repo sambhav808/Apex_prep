@@ -1,0 +1,50 @@
+Here are the instructions on how to get and use your Hugging Face API key:
+
+**Part 1: Getting Your Hugging Face API Key**
+
+1.  **Go to the Hugging Face Website:**
+    *   Click on this link to open the Hugging Face website: https://huggingface.co/
+
+2.  **Log In or Sign Up:**
+    *   If you have an account, log in.
+    *   If you don't, you'll need to create a free account.
+
+3.  **Go to Your Settings:**
+    *   Once you are logged in, click on your profile picture in the top-right corner of the page.
+    *   A dropdown menu will appear. Click on "**Settings**".
+
+4.  **Go to Access Tokens:**
+    *   On the left side of the settings page, you will see a menu. Click on "**Access Tokens**".
+    *   You can also click this link to go there directly: https://huggingface.co/settings/tokens
+
+5.  **Create a New Token:**
+    *   Click on the "**New token**" button.
+    *   A form will appear.
+        *   **Name:** You can give your token a name, like `CoachingApp`.
+        *   **Role:** Choose the "**read**" role from the dropdown menu. This is sufficient for the inference API.
+    *   Click the "**Generate a token**" button.
+
+6.  **Copy Your Token:**
+    *   Your new token will be displayed. It will start with `hf_`.
+    *   Click the copy icon next to the token to copy it to your clipboard. **Save this token somewhere safe.**
+
+**Part 2: Adding the Key to Your Project**
+
+1.  **Open the `.env` file:**
+    *   Go to your `coaching-app` project in your code editor.
+    *   In the `backend` folder, find and open the file named `.env`.
+
+2.  **Add the API Key and Provider:**
+    *   Add the following two lines to the `.env` file. If `AI_PROVIDER` is already there, just change its value.
+
+        ```
+        AI_PROVIDER=huggingface
+        HUGGINGFACE_API_KEY=YOUR_COPIED_HUGGING_FACE_TOKEN
+        ```
+
+    *   Replace `YOUR_COPIED_HUGGING_FACE_TOKEN` with the token you just copied from the Hugging Face website.
+
+3.  **Restart Your Project:**
+    *   Go back to your terminal and restart the project.
+
+After these steps, the application will use the Hugging Face API for generating questions. Let me know if you have any more questions!

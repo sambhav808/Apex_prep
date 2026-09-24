@@ -1,0 +1,39 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <title>Coaching App</title>
+</head>
+<body>
+  <h1>Welcome to Coaching App</h1>
+
+  <!-- A simple form to send data -->
+  <form id="dataForm">
+    <input type="text" id="nameInput" placeholder="Enter your name" required>
+    <button type="submit">Send</button>
+  </form>
+
+  <!-- To display backend response -->
+  <p id="response"></p>
+
+  <script>
+    document.getElementById("dataForm").addEventListener("submit", async (e) => {
+      e.preventDefault();
+
+      const name = document.getElementById("nameInput").value;
+
+      // Send request to backend
+      const res = await fetch("http://localhost:5000/api/hello", {
+        method: "POST",
+        headers: {
+          "Content-Type": "application/json"
+        },
+        body: JSON.stringify({ name })
+      });
+
+      const data = await res.json();
+      document.getElementById("response").innerText = data.message;
+    });
+  </script>
+</body>
+</html>

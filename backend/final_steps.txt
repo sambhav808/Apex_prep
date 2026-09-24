@@ -1,0 +1,27 @@
+That's excellent news! I am glad you were able to find the API key option.
+
+Now that you have the new API key, there are just a couple of steps left.
+
+**Step 1: Make Sure Billing is Set Up**
+
+This is the most important step. As we have discussed, you need to have billing enabled for your new project to use the Gemini API.
+
+1.  **Go to the "Billing" section** of the Google Cloud Console: https://console.cloud.google.com/billing
+2.  **Make sure your new project is linked to a billing account.** If it's not, you will need to link it. If you don't have a billing account, you will need to create one.
+
+**Step 2: Update Your `.env` File**
+
+1.  Open the `.env` file in your `backend` directory.
+2.  Find the line that starts with `GEMINI_API_KEY=`.
+3.  Replace the old key with the new API key you just copied. The line should look like this:
+    ```
+    GEMINI_API_KEY=YOUR_NEW_API_KEY
+    ```
+
+**Step 3: Restart the Project**
+
+1.  Go back to your terminal.
+2.  Stop the server if it's running (Ctrl + C).
+3.  Run `npm run dev:all` to restart it.
+
+After you have completed all these steps, the application should work. Please let me know if you have any questions.

@@ -1,0 +1,113 @@
+# Apex Prep - Project Dependencies
+# This file lists all dependencies for the Apex Prep project
+# 
+# To install all dependencies, run:
+#   .\install-dependencies.ps1
+# 
+# Or manually:
+#   cd backend && npm install
+#   cd frontend && npm install
+
+# ==============================================================================
+# BACKEND DEPENDENCIES (Node.js/Express)
+# ==============================================================================
+
+# Core Dependencies
+express@^4.18.2                    # Web application framework
+cors@^2.8.5                        # Cross-Origin Resource Sharing middleware
+dotenv@^16.3.1                     # Environment variable management
+helmet@^7.1.0                      # Security headers middleware
+express-rate-limit@^7.1.5          # API rate limiting
+
+# Authentication & Security
+bcryptjs@^2.4.3                    # Password hashing
+jsonwebtoken@^9.0.2                # JWT token generation/verification
+
+# Database
+pg@^8.11.3                         # PostgreSQL client
+uuid@^9.0.1                        # UUID generation
+
+# AI Services
+openai@^4.20.1                     # OpenAI API client
+@google/generative-ai@^0.20.0      # Google Gemini AI client
+
+# File Processing
+multer@^1.4.5-lts.1                # File upload handling
+pdf-parse@^1.1.1                   # PDF text extraction
+
+# Utilities
+winston@^3.11.0                    # Logging framework
+
+# Development Dependencies
+nodemon@^3.0.1                     # Auto-restart on file changes
+jest@^29.7.0                       # Testing framework
+supertest@^6.3.3                   # HTTP assertion library
+
+# ==============================================================================
+# FRONTEND DEPENDENCIES (Next.js/React)
+# ==============================================================================
+
+# Core Framework
+next@14.2.7                        # React framework with SSR
+react@18.2.0                       # React library
+react-dom@18.2.0                   # React DOM rendering
+
+# Styling
+tailwindcss@3.4.10                 # Utility-first CSS framework
+postcss@8.4.38                     # CSS processing
+autoprefixer@10.4.20               # Automatic vendor prefixes
+
+# ==============================================================================
+# SYSTEM REQUIREMENTS
+# ==============================================================================
+
+# Node.js: v18.x or higher
+# PostgreSQL: v14.x or higher
+# npm: v9.x or higher (comes with Node.js)
+
+# ==============================================================================
+# ENVIRONMENT VARIABLES REQUIRED
+# ==============================================================================
+
+# Backend (.env):
+#   - DATABASE_URL or (PGUSER, PGPASSWORD, PGHOST, PGDATABASE, PGPORT)
+#   - JWT_SECRET
+#   - AI_PROVIDER (openai or gemini)
+#   - OPENAI_API_KEY (if using OpenAI)
+#   - GEMINI_API_KEY (if using Gemini)
+#   - PORT (default: 5000)
+#   - NODE_ENV (development or production)
+
+# Frontend (.env.local):
+#   - NEXT_PUBLIC_API_URL (default: http://localhost:5000/api)
+
+# ==============================================================================
+# INSTALLATION COMMANDS
+# ==============================================================================
+
+# Quick install (recommended):
+# .\install-dependencies.ps1
+
+# Manual install:
+# Backend:
+#   cd backend
+#   npm install
+#
+# Frontend:
+#   cd frontend
+#   npm install
+
+# ==============================================================================
+# PACKAGE MANAGERS
+# ==============================================================================
+# This project uses npm (Node Package Manager)
+# Alternative: yarn can also be used if preferred
+
+# ==============================================================================
+# NOTES
+# ==============================================================================
+# - All version numbers use semantic versioning (^x.y.z allows minor updates)
+# - Dev dependencies are only needed for development, not production
+# - Frontend dependencies are optimized for production builds
+# - Backend uses CommonJS modules
+# - Frontend uses ES6 modules with Next.js
