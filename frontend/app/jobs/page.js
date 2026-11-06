@@ -164,43 +164,52 @@ export default function JobsPage() {
             <span className="text-xs text-text-muted">Cosine embedding match</span>
           </div>
 
-          {recs.length === 0 ? (
-            <div className="card-surface text-center py-12 space-y-2">
-              <p className="text-xs text-text-muted">No recommendations generated yet.</p>
-              <p className="text-[11px] text-text-secondary max-w-xs mx-auto">
-                Click <strong>Generate Recommendations</strong> above to rank positions against your background.
-              </p>
-            </div>
-          ) : (
-            <ul className="space-y-3" role="list">
-              {recs.map((r) => {
-                const matchPct = Math.round((r.score || 0) * 100);
+          <div aria-live="polite">
+            {matching ? (
+              <div className="space-y-3">
+                {[1, 2].map((i) => (
+                  <div key={i} className="card-surface animate-pulse h-24 border-accent-primary/20 bg-accent-primary/5" />
+                ))}
+              </div>
+            ) : recs.length === 0 ? (
+              <div className="card-surface text-center py-12 space-y-2">
+                <p className="text-xs font-semibold text-text-primary">No recommendations generated yet</p>
+                <p className="text-xs text-text-muted max-w-xs mx-auto">
+                  Click <strong>Generate Recommendations</strong> above to rank positions against your background.
+                </p>
+              </div>
+            ) : (
+              <ul className="space-y-3" role="list">
+                {recs.map((r) => {
+                  const matchPct = Math.round((r.score || 0) * 100);
 
-                return (
-                  <li key={r.id} className="card-surface space-y-2 border-accent-primary/20 bg-accent-primary/5">
-                    <div className="flex items-start justify-between gap-2">
-                      <h3 className="text-sm font-semibold text-text-primary">{r.title}</h3>
-                      <span className="rounded bg-accent-primary/15 border border-accent-primary/30 px-2 py-0.5 text-[11px] font-bold text-accent-primary">
-                        {matchPct}% Match
-                      </span>
-                    </div>
+                  return (
+                    <li key={r.id} className="card-surface space-y-2 border-accent-primary/20 bg-accent-primary/5">
+                      <div className="flex items-start justify-between gap-2">
+                        <h3 className="text-sm font-semibold text-text-primary">{r.title}</h3>
+                        <span className="rounded bg-accent-primary/15 border border-accent-primary/30 px-2 py-0.5 text-[11px] font-bold text-accent-primary">
+                          {matchPct}% Match
+                        </span>
+                      </div>
 
-                    <div className="flex items-center justify-between text-xs text-text-secondary pt-1">
-                      <span>{r.company} ({r.location || 'Remote'})</span>
-                      <a
-                        href={r.url || '#'}
-                        target="_blank"
-                        rel="noopener noreferrer"
-                        className="inline-flex items-center gap-1 text-accent-primary hover:underline text-[11px] font-medium"
-                      >
-                        Apply <ExternalLinkIcon className="w-3 h-3" />
-                      </a>
-                    </div>
-                  </li>
-                );
-              })}
-            </ul>
-          )}
+                      <div className="flex items-center justify-between text-xs text-text-secondary pt-1">
+                        <span>{r.company} ({r.location || 'Remote'})</span>
+                        <a
+                          href={r.url || '#'}
+                          target="_blank"
+                          rel="noopener noreferrer"
+                          className="inline-flex min-h-[36px] items-center gap-1 text-accent-primary hover:underline text-[11px] font-medium"
+                          aria-label={`Apply for ${r.title} at ${r.company} (opens in new tab)`}
+                        >
+                          Apply <ExternalLinkIcon className="w-3 h-3" />
+                        </a>
+                      </div>
+                    </li>
+                  );
+                })}
+              </ul>
+            )}
+          </div>
         </section>
       </div>
     </div>

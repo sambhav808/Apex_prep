@@ -163,26 +163,45 @@ export default function ResumeAnalyzerPage() {
         </div>
       </div>
 
-      {loading && (
-        <div className="card-surface text-center py-12 space-y-3">
-          <div className="inline-flex h-8 w-8 animate-spin rounded-full border-2 border-accent-primary border-t-transparent" />
-          <p className="text-sm text-text-secondary">Evaluating resume structure and matching against {role} heuristics...</p>
-        </div>
-      )}
+      <div aria-live="polite">
+        {loading && (
+          <div className="space-y-6 pt-4 animate-pulse">
+            <div className="card-surface h-28" />
+            <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
+              <div className="card-surface h-48" />
+              <div className="card-surface h-48" />
+            </div>
+            <div className="card-surface h-56" />
+          </div>
+        )}
 
-      {error && (
-        <div
-          className="flex items-start gap-2.5 rounded-lg border border-feedback-error/30 bg-feedback-error/10 p-3.5 text-xs text-feedback-error"
-          role="alert"
-        >
-          <AlertCircleIcon className="w-4 h-4 flex-shrink-0 mt-0.5" />
-          <span>{error}</span>
-        </div>
-      )}
+        {error && (
+          <div
+            className="flex items-start gap-2.5 rounded-lg border border-feedback-error/30 bg-feedback-error/10 p-3.5 text-xs text-feedback-error mt-4"
+            role="alert"
+          >
+            <AlertCircleIcon className="w-4 h-4 flex-shrink-0 mt-0.5" />
+            <span>{error}</span>
+          </div>
+        )}
 
-      {/* Analysis Results */}
-      {result && (
-        <div className="space-y-6 pt-4">
+        {!loading && !result && !error && (
+          <div className="card-surface text-center py-12 space-y-3 border-dashed mt-4">
+            <div className="mx-auto flex h-10 w-10 items-center justify-center rounded-xl bg-bg-secondary text-text-muted">
+              <SparklesIcon className="w-5 h-5 text-accent-cyan" />
+            </div>
+            <div className="space-y-1">
+              <h3 className="text-sm font-semibold text-text-primary">No evaluation active</h3>
+              <p className="text-xs text-text-secondary max-w-sm mx-auto">
+                Paste your resume text or upload a PDF above to run heuristic scoring against <strong>{role}</strong>.
+              </p>
+            </div>
+          </div>
+        )}
+
+        {/* Analysis Results */}
+        {!loading && result && (
+          <div className="space-y-6 pt-4">
           {/* Top Score Banner */}
           <div className="card-surface flex flex-col sm:flex-row items-center justify-between gap-6">
             <div className="space-y-1 text-center sm:text-left">
@@ -298,6 +317,7 @@ export default function ResumeAnalyzerPage() {
           </div>
         </div>
       )}
+      </div>
     </div>
   );
 }

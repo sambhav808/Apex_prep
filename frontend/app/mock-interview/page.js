@@ -1,6 +1,6 @@
 'use client';
 
-import React, { useEffect, useState, useRef } from 'react';
+import React, { useEffect, useState, useRef, useCallback } from 'react';
 import { apiFetch } from '../../lib/api';
 import useSpeechToText from '../../hooks/useSpeechToText';
 import {
@@ -81,15 +81,45 @@ export default function MockInterviewPage() {
     stop();
   }
 
-  useEffect(() => {
-    if (!listening && recordedChunks.length > 0) {
-      const blob = new Blob(recordedChunks, { type: 'audio/webm' });
-      analyzeAnswer(blob);
-      setRecordedChunks([]);
-    }
-  }, [listening, recordedChunks]);
+  const analyzeAnswer = useCallback(
+    async (audioBlob = null) => {
+      if (!question) {
+        setError('Please select or generate a question first.');
+        return;
+      }
+      setAnalyzing(true);
+      setError('');
 
-  async function generateQuestions() {
+      try {
+        let body;
+        if (audioBlob) {
+          const fd = new FormData();
+          fd.append('role', role);
+          fd.append('question', question);
+          fd.append('transcript', transcript);
+          fd.append('audio', audioBlob, 'answer.webm');
+          body = fd;
+        } else {
+          if (!answer.trim() && !transcript.trim()) {
+            setError('Please provide text or audio before requesting evaluation.');
+            setAnalyzing(false);
+            return;
+          }
+          body = JSON.stringify({ role, question, answerText: answer, transcript });
+        }
+
+        const res = await apiFetch('/interview/answer', { method: 'POST', body });
+        setResult(res);
+      } catch (e) {
+        setError(e?.message || 'Answer evaluation failed');
+      } finally {
+        setAnalyzing(false);
+      }
+    },
+    [question, role, transcript, answer]
+  );
+
+  const generateQuestions = async () => {
     setGenerating(true);
     setError('');
     try {
@@ -104,42 +134,15 @@ export default function MockInterviewPage() {
     } finally {
       setGenerating(false);
     }
-  }
+  };
 
-  async function analyzeAnswer(audioBlob = null) {
-    if (!question) {
-      setError('Please select or generate a question first.');
-      return;
+  useEffect(() => {
+    if (!listening && recordedChunks.length > 0) {
+      const blob = new Blob(recordedChunks, { type: 'audio/webm' });
+      analyzeAnswer(blob);
+      setRecordedChunks([]);
     }
-    setAnalyzing(true);
-    setError('');
-
-    try {
-      let body;
-      if (audioBlob) {
-        const fd = new FormData();
-        fd.append('role', role);
-        fd.append('question', question);
-        fd.append('transcript', transcript);
-        fd.append('audio', audioBlob, 'answer.webm');
-        body = fd;
-      } else {
-        if (!answer.trim() && !transcript.trim()) {
-          setError('Please provide text or audio before requesting evaluation.');
-          setAnalyzing(false);
-          return;
-        }
-        body = JSON.stringify({ role, question, answerText: answer, transcript });
-      }
-
-      const res = await apiFetch('/interview/answer', { method: 'POST', body });
-      setResult(res);
-    } catch (e) {
-      setError(e?.message || 'Answer evaluation failed');
-    } finally {
-      setAnalyzing(false);
-    }
-  }
+  }, [listening, recordedChunks, analyzeAnswer]);
 
   return (
     <div className="space-y-8 py-4">
@@ -202,6 +205,7 @@ export default function MockInterviewPage() {
               autoPlay
               muted
               playsInline
+              aria-label="Webcam video feed preview"
               className={`w-full h-full object-cover ${isCameraOn ? '' : 'hidden'}`}
             />
             {!isCameraOn && (
@@ -346,78 +350,92 @@ export default function MockInterviewPage() {
       </div>
 
       {/* Results View */}
-      {result && (
-        <div className="card-surface space-y-6">
-          <div className="flex items-center justify-between border-b border-border-subtle pb-4">
-            <div>
-              <span className="text-xs font-semibold uppercase tracking-wider text-accent-primary">
-                Evaluation Breakdown
-              </span>
-              <h3 className="text-xl font-bold text-text-primary">Performance Analysis</h3>
+      <div aria-live="polite">
+        {analyzing && (
+          <div className="card-surface space-y-6 animate-pulse">
+            <div className="h-14 bg-bg-secondary rounded-lg" />
+            <div className="grid grid-cols-2 sm:grid-cols-4 gap-4">
+              {[1, 2, 3, 4].map((i) => (
+                <div key={i} className="h-20 bg-bg-secondary rounded-lg" />
+              ))}
             </div>
-            <div className="text-right">
-              <span className="text-xs text-text-muted block">Overall Score</span>
-              <span className="text-2xl font-bold text-accent-primary">
-                {Math.round((result.overall || 0) * 100)}%
-              </span>
-            </div>
+            <div className="h-32 bg-bg-secondary rounded-lg" />
           </div>
+        )}
 
-          {/* Sub-score grid */}
-          <div className="grid grid-cols-2 sm:grid-cols-4 gap-4">
-            <SubScoreCard label="Communication" score={result.analysis?.scores?.communication} />
-            <SubScoreCard label="Tone & Clarity" score={result.analysis?.scores?.tone} />
-            <SubScoreCard label="Confidence" score={result.analysis?.scores?.confidence} />
-            <SubScoreCard label="Technical Depth" score={result.analysis?.scores?.technical} />
-          </div>
-
-          {/* Feedback Points */}
-          {result.analysis?.feedback && result.analysis.feedback.length > 0 && (
-            <div className="space-y-2 border-t border-border-subtle pt-4">
-              <h4 className="text-xs font-semibold uppercase tracking-wider text-text-muted">
-                Actionable Observations:
-              </h4>
-              <ul className="space-y-2">
-                {result.analysis.feedback.map((f, i) => (
-                  <li key={i} className="flex items-start gap-2.5 text-xs text-text-secondary">
-                    <CheckCircleIcon className="w-4 h-4 text-feedback-success flex-shrink-0 mt-0.5" />
-                    <span>{f}</span>
-                  </li>
-                ))}
-              </ul>
-            </div>
-          )}
-
-          {/* Voice Analytics */}
-          {result.voiceAnalysis && (
-            <div className="rounded-lg border border-border-subtle bg-bg-secondary p-4 space-y-3">
-              <h4 className="text-xs font-semibold uppercase tracking-wider text-text-primary">
-                Acoustic Voice Analysis (AssemblyAI)
-              </h4>
-              <div className="grid grid-cols-2 sm:grid-cols-3 gap-4 text-xs">
-                <div>
-                  <span className="text-text-muted block">Speech Pace:</span>
-                  <span className="font-semibold text-text-primary">
-                    {result.voiceAnalysis.pace} wpm
-                  </span>
-                </div>
-                <div>
-                  <span className="text-text-muted block">Clarity Score:</span>
-                  <span className="font-semibold text-text-primary">
-                    {result.voiceAnalysis.clarity}%
-                  </span>
-                </div>
-                <div>
-                  <span className="text-text-muted block">Filler Words:</span>
-                  <span className="font-semibold text-text-primary">
-                    {result.voiceAnalysis.fillerWords?.length || 0} detected
-                  </span>
-                </div>
+        {!analyzing && result && (
+          <div className="card-surface space-y-6">
+            <div className="flex items-center justify-between border-b border-border-subtle pb-4">
+              <div>
+                <span className="text-xs font-semibold uppercase tracking-wider text-accent-primary">
+                  Evaluation Breakdown
+                </span>
+                <h3 className="text-xl font-bold text-text-primary">Performance Analysis</h3>
+              </div>
+              <div className="text-right">
+                <span className="text-xs text-text-muted block">Overall Score</span>
+                <span className="text-2xl font-bold text-accent-primary">
+                  {Math.round((result.overall || 0) * 100)}%
+                </span>
               </div>
             </div>
-          )}
-        </div>
-      )}
+
+            {/* Sub-score grid */}
+            <div className="grid grid-cols-2 sm:grid-cols-4 gap-4">
+              <SubScoreCard label="Communication" score={result.analysis?.scores?.communication} />
+              <SubScoreCard label="Tone & Clarity" score={result.analysis?.scores?.tone} />
+              <SubScoreCard label="Confidence" score={result.analysis?.scores?.confidence} />
+              <SubScoreCard label="Technical Depth" score={result.analysis?.scores?.technical} />
+            </div>
+
+            {/* Feedback Points */}
+            {result.analysis?.feedback && result.analysis.feedback.length > 0 && (
+              <div className="space-y-2 border-t border-border-subtle pt-4">
+                <h4 className="text-xs font-semibold uppercase tracking-wider text-text-muted">
+                  Actionable Observations:
+                </h4>
+                <ul className="space-y-2">
+                  {result.analysis.feedback.map((f, i) => (
+                    <li key={i} className="flex items-start gap-2.5 text-xs text-text-secondary">
+                      <CheckCircleIcon className="w-4 h-4 text-feedback-success flex-shrink-0 mt-0.5" />
+                      <span>{f}</span>
+                    </li>
+                  ))}
+                </ul>
+              </div>
+            )}
+
+            {/* Voice Analytics */}
+            {result.voiceAnalysis && (
+              <div className="rounded-lg border border-border-subtle bg-bg-secondary p-4 space-y-3">
+                <h4 className="text-xs font-semibold uppercase tracking-wider text-text-primary">
+                  Acoustic Voice Analysis (AssemblyAI)
+                </h4>
+                <div className="grid grid-cols-2 sm:grid-cols-3 gap-4 text-xs">
+                  <div>
+                    <span className="text-text-muted block">Speech Pace:</span>
+                    <span className="font-semibold text-text-primary">
+                      {result.voiceAnalysis.pace} wpm
+                    </span>
+                  </div>
+                  <div>
+                    <span className="text-text-muted block">Clarity Score:</span>
+                    <span className="font-semibold text-text-primary">
+                      {result.voiceAnalysis.clarity}%
+                    </span>
+                  </div>
+                  <div>
+                    <span className="text-text-muted block">Filler Words:</span>
+                    <span className="font-semibold text-text-primary">
+                      {result.voiceAnalysis.fillerWords?.length || 0} detected
+                    </span>
+                  </div>
+                </div>
+              </div>
+            )}
+          </div>
+        )}
+      </div>
     </div>
   );
 }
