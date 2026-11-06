@@ -55,3 +55,20 @@ export function requireAuth() {
   }
   return token;
 }
+
+export const api = {
+  get: (path, opts = {}) => apiFetch(path, { method: 'GET', ...opts }),
+  post: (path, body, opts = {}) =>
+    apiFetch(path, {
+      method: 'POST',
+      body: (typeof window !== 'undefined' && body instanceof FormData) ? body : JSON.stringify(body),
+      ...opts,
+    }),
+  patch: (path, body, opts = {}) =>
+    apiFetch(path, {
+      method: 'PATCH',
+      body: (typeof window !== 'undefined' && body instanceof FormData) ? body : JSON.stringify(body),
+      ...opts,
+    }),
+  delete: (path, opts = {}) => apiFetch(path, { method: 'DELETE', ...opts }),
+};
