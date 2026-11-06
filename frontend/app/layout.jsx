@@ -1,17 +1,10 @@
 import './globals.css';
-import { Inter } from 'next/font/google';
 import Link from 'next/link';
 import UserMenu from '../components/UserMenu';
 import ThemeToggle from '../components/ThemeToggle';
 import { UserProvider } from '../context/UserContext';
 import { ThemeProvider } from '../context/ThemeContext';
 import { SparklesIcon } from '../components/Icons';
-
-const inter = Inter({
-  subsets: ['latin'],
-  display: 'swap',
-  variable: '--font-inter',
-});
 
 export const metadata = {
   title: 'Apex Prep - AI-Powered Career Coaching & Interview Mastery',
@@ -20,7 +13,7 @@ export const metadata = {
 
 export default function RootLayout({ children }) {
   return (
-    <html lang="en" className={`${inter.variable} dark`} data-theme="dark" suppressHydrationWarning>
+    <html lang="en" className="dark font-sans" data-theme="dark" suppressHydrationWarning>
       <head>
         <meta name="viewport" content="width=device-width, initial-scale=1" />
       </head>
