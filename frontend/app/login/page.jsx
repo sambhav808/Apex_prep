@@ -1,130 +1,188 @@
 'use client';
 
-import { useState } from 'react';
+import React, { useState, useEffect } from 'react';
+import { useSearchParams } from 'next/navigation';
 import { apiFetch } from '../../lib/api';
 import { useUser } from '../../context/UserContext';
+import { SparklesIcon, AlertCircleIcon, CheckCircleIcon } from '../../components/Icons';
 
 export default function LoginPage() {
   const { login } = useUser();
+  const searchParams = useSearchParams();
   const [isSignUp, setIsSignUp] = useState(false);
   const [email, setEmail] = useState('');
+  const [name, setName] = useState('');
   const [password, setPassword] = useState('');
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState('');
   const [success, setSuccess] = useState('');
+
+  useEffect(() => {
+    if (searchParams?.get('signup') === 'true') {
+      setIsSignUp(true);
+    }
+  }, [searchParams]);
 
   const onSubmit = async (e) => {
     e.preventDefault();
     setLoading(true);
     setError('');
     setSuccess('');
+
     try {
       const endpoint = isSignUp ? '/auth/signup' : '/auth/login';
+      const payload = isSignUp ? { email, password, name } : { email, password };
+
       const res = await apiFetch(endpoint, {
         method: 'POST',
-        body: JSON.stringify({ email, password })
+        body: JSON.stringify(payload),
       });
+
       if (res?.token && res?.user) {
         login(res.token, res.user);
-        setSuccess(isSignUp ? 'Account created! Redirecting...' : 'Welcome back! Redirecting...');
+        setSuccess(isSignUp ? 'Account registered successfully! Redirecting...' : 'Authenticated successfully! Redirecting...');
         setTimeout(() => {
           window.location.href = '/dashboard';
-        }, 1000);
+        }, 800);
       } else {
-        setError(res?.error || 'An unexpected error occurred.');
+        setError(res?.error || 'Authentication failed. Please verify credentials.');
       }
     } catch (err) {
-      setError(err?.message || (isSignUp ? 'Signup failed' : 'Login failed'));
+      if (err.message === 'email_in_use') {
+        setError('This email is already associated with an account. Please sign in instead.');
+      } else if (err.message === 'invalid_credentials') {
+        setError('Invalid email or password. Please double-check and try again.');
+      } else {
+        setError(err?.message || (isSignUp ? 'Signup failed' : 'Login failed'));
+      }
     } finally {
       setLoading(false);
     }
   };
 
   return (
-    <div className="flex min-h-[calc(100vh-200px)] items-center justify-center px-6 py-12">
-      <div className="w-full max-w-md">
-        <div className="text-center mb-8">
-          <h1 className="text-3xl font-bold bg-gradient-to-r from-indigo-400 to-purple-400 bg-clip-text text-transparent">
-            {isSignUp ? 'Create Account' : 'Welcome Back'}
+    <div className="flex min-h-[calc(100vh-220px)] items-center justify-center px-4 py-8">
+      <div className="w-full max-w-md space-y-6">
+        {/* Brand header */}
+        <div className="text-center space-y-2">
+          <div className="inline-flex h-12 w-12 items-center justify-center rounded-xl bg-accent-primary/10 border border-accent-primary/20 text-accent-primary mb-2">
+            <SparklesIcon className="w-6 h-6" />
+          </div>
+          <h1 className="text-2xl sm:text-3xl font-bold tracking-tight text-text-primary">
+            {isSignUp ? 'Create your Apex account' : 'Welcome back to Apex'}
           </h1>
-          <p className="mt-2 text-slate-400">
-            {isSignUp ? 'Start your journey to career success' : 'Sign in to continue your progress'}
+          <p className="text-sm text-text-secondary">
+            {isSignUp
+              ? 'Enter your details below to begin tracking your preparation progress'
+              : 'Sign in to access your interview sets, resume analyses, and history'}
           </p>
         </div>
 
-        <div className="rounded-2xl border border-slate-700 bg-slate-800/50 p-8 backdrop-blur-sm shadow-xl">
-          <form onSubmit={onSubmit} className="space-y-5">
-            <div className="space-y-2">
-              <label className="text-sm font-medium text-slate-300">Email Address</label>
+        {/* Card */}
+        <div className="card-surface space-y-6">
+          <form onSubmit={onSubmit} className="space-y-4">
+            {isSignUp && (
+              <div className="space-y-1.5">
+                <label htmlFor="name-input" className="block text-xs font-semibold text-text-secondary">
+                  Full Name
+                </label>
+                <input
+                  id="name-input"
+                  type="text"
+                  required
+                  value={name}
+                  onChange={(e) => setName(e.target.value)}
+                  className="input-field"
+                  placeholder="Alex Morgan"
+                  autoComplete="name"
+                />
+              </div>
+            )}
+
+            <div className="space-y-1.5">
+              <label htmlFor="email-input" className="block text-xs font-semibold text-text-secondary">
+                Email Address
+              </label>
               <input
+                id="email-input"
                 type="email"
                 required
                 value={email}
                 onChange={(e) => setEmail(e.target.value)}
-                className="w-full rounded-lg border border-slate-600 bg-slate-900/50 px-4 py-3 text-sm text-slate-100 placeholder:text-slate-500 focus:outline-none focus:ring-2 focus:ring-indigo-500 focus:border-transparent transition-all"
-                placeholder="you@example.com"
+                className="input-field"
+                placeholder="alex@example.com"
+                autoComplete="email"
               />
             </div>
-            <div className="space-y-2">
-              <label className="text-sm font-medium text-slate-300">Password</label>
+
+            <div className="space-y-1.5">
+              <label htmlFor="password-input" className="block text-xs font-semibold text-text-secondary">
+                Password
+              </label>
               <input
+                id="password-input"
                 type="password"
                 required
                 value={password}
                 onChange={(e) => setPassword(e.target.value)}
-                className="w-full rounded-lg border border-slate-600 bg-slate-900/50 px-4 py-3 text-sm text-slate-100 placeholder:text-slate-500 focus:outline-none focus:ring-2 focus:ring-indigo-500 focus:border-transparent transition-all"
+                className="input-field"
                 placeholder="••••••••"
                 minLength={6}
+                autoComplete={isSignUp ? 'new-password' : 'current-password'}
               />
-            </div>
-            
-            {error && (
-              <div className="rounded-lg bg-rose-500/10 border border-rose-500/20 px-4 py-3 text-sm text-rose-400">
-                {error}
-              </div>
-            )}
-            
-            {success && (
-              <div className="rounded-lg bg-emerald-500/10 border border-emerald-500/20 px-4 py-3 text-sm text-emerald-400">
-                {success}
-              </div>
-            )}
-            
-            <button 
-              className="w-full rounded-lg bg-indigo-600 px-4 py-3 text-sm font-semibold text-white shadow-lg shadow-indigo-600/20 hover:bg-indigo-500 focus:outline-none focus:ring-2 focus:ring-indigo-500 focus:ring-offset-2 focus:ring-offset-slate-900 disabled:opacity-60 disabled:cursor-not-allowed transition-all"
-              disabled={loading}
-              type="submit"
-            >
-              {loading ? (
-                <span className="flex items-center justify-center gap-2">
-                  <svg className="animate-spin h-4 w-4" fill="none" viewBox="0 0 24 24">
-                    <circle className="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" strokeWidth="4"/>
-                    <path className="opacity-75" fill="currentColor" d="M4 12a8 8 0 018-8V0C5.373 0 0 5.373 0 12h4zm2 5.291A7.962 7.962 0 014 12H0c0 3.042 1.135 5.824 3 7.938l3-2.647z"/>
-                  </svg>
-                  {isSignUp ? 'Creating account...' : 'Signing in...'}
-                </span>
-              ) : (
-                isSignUp ? 'Create Account' : 'Sign In'
+              {isSignUp && (
+                <p className="text-[11px] text-text-muted">Minimum 6 characters.</p>
               )}
+            </div>
+
+            {error && (
+              <div
+                className="flex items-start gap-2.5 rounded-lg border border-feedback-error/30 bg-feedback-error/10 p-3 text-xs text-feedback-error"
+                role="alert"
+              >
+                <AlertCircleIcon className="w-4 h-4 flex-shrink-0 mt-0.5" />
+                <span>{error}</span>
+              </div>
+            )}
+
+            {success && (
+              <div
+                className="flex items-start gap-2.5 rounded-lg border border-feedback-success/30 bg-feedback-success/10 p-3 text-xs text-feedback-success"
+                role="status"
+              >
+                <CheckCircleIcon className="w-4 h-4 flex-shrink-0 mt-0.5" />
+                <span>{success}</span>
+              </div>
+            )}
+
+            <button
+              type="submit"
+              disabled={loading}
+              className="btn-primary w-full py-2.5"
+            >
+              {loading
+                ? isSignUp ? 'Creating account...' : 'Signing in...'
+                : isSignUp ? 'Create Account' : 'Sign In'}
             </button>
           </form>
 
-          <div className="mt-6 text-center">
+          <div className="border-t border-border-subtle pt-4 text-center">
             <button
+              type="button"
               onClick={() => {
                 setIsSignUp(!isSignUp);
                 setError('');
                 setSuccess('');
               }}
-              className="text-sm text-slate-400 hover:text-indigo-400 transition-colors"
+              className="text-xs font-medium text-text-secondary hover:text-accent-primary transition-colors focus-visible:ring-1 focus-visible:ring-accent-primary rounded px-1"
             >
-              {isSignUp ? 'Already have an account? Sign in' : "Don't have an account? Sign up"}
+              {isSignUp ? 'Already registered? Sign in' : 'First time here? Create an account'}
             </button>
           </div>
         </div>
 
-        <p className="mt-6 text-center text-xs text-slate-500">
-          By continuing, you agree to our Terms of Service and Privacy Policy
+        <p className="text-center text-xs text-text-muted">
+          By authenticating, you agree to local data processing for practice evaluation.
         </p>
       </div>
     </div>
