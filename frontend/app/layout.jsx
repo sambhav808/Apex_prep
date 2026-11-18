@@ -75,6 +75,12 @@ export default function RootLayout({ children }) {
                   >
                     Dashboard
                   </Link>
+                  <Link
+                    href="/reports"
+                    className="rounded-lg px-3 py-1.5 text-sm font-medium text-text-secondary hover:text-text-primary hover:bg-bg-secondary transition-all duration-150 focus-visible:ring-2 focus-visible:ring-accent-primary"
+                  >
+                    Progress
+                  </Link>
                 </nav>
 
                 {/* Header Actions: Theme Switcher & User Menu */}
@@ -98,6 +104,9 @@ export default function RootLayout({ children }) {
                 </Link>
                 <Link href="/dashboard" className="px-2 py-1 text-text-secondary hover:text-text-primary">
                   Dashboard
+                </Link>
+                <Link href="/reports" className="px-2 py-1 text-text-secondary hover:text-text-primary">
+                  Progress
                 </Link>
               </div>
             </header>

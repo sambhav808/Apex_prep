@@ -98,3 +98,37 @@ body {
     @apply w-full rounded-lg border border-border-subtle bg-bg-surface px-3.5 py-2.5 text-sm text-text-primary placeholder:text-text-muted focus-visible:outline-none focus-visible:border-accent-primary focus-visible:ring-2 focus-visible:ring-accent-primary transition-all duration-150;
   }
 }
+
+/* Print Stylesheet for PDF Export & Clean Hardcopy Reports */
+@media print {
+  body {
+    background-color: #ffffff !important;
+    color: #0f172a !important;
+  }
+  header, footer, nav, .no-print, button:not(.print-include) {
+    display: none !important;
+  }
+  .card-surface {
+    border: 1px solid #cbd5e1 !important;
+    box-shadow: none !important;
+    background: #ffffff !important;
+    color: #0f172a !important;
+    break-inside: avoid;
+  }
+  .text-text-primary {
+    color: #0f172a !important;
+  }
+  .text-text-secondary, .text-text-muted {
+    color: #475569 !important;
+  }
+  .border-border-subtle {
+    border-color: #e2e8f0 !important;
+  }
+  .bg-bg-secondary {
+    background-color: #f8fafc !important;
+  }
+  #main-content {
+    padding: 0 !important;
+    max-width: 100% !important;
+  }
+}
