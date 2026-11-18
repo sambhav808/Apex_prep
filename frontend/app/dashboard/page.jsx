@@ -17,16 +17,39 @@ export default function DashboardPage() {
   const [summary, setSummary] = useState(null);
   const [error, setError] = useState('');
   const [loading, setLoading] = useState(true);
+  const [showOnboarding, setShowOnboarding] = useState(false);
+  const [targetRole, setTargetRole] = useState('Software Engineer');
 
   useEffect(() => {
     const token = requireAuth();
     if (!token) return;
+
+    // Check if user has dismissed or completed onboarding
+    const isDismissed = localStorage.getItem('apex_onboarding_dismissed');
+    if (!isDismissed) {
+      setShowOnboarding(true);
+    }
+
+    const savedRole = localStorage.getItem('apex_target_role');
+    if (savedRole) {
+      setTargetRole(savedRole);
+    }
 
     apiFetch('/feedback/summary')
       .then((data) => setSummary(data))
       .catch((e) => setError(e?.message || 'Failed to load dashboard metrics'))
       .finally(() => setLoading(false));
   }, []);
+
+  const dismissOnboarding = () => {
+    setShowOnboarding(false);
+    localStorage.setItem('apex_onboarding_dismissed', 'true');
+  };
+
+  const handleRoleSave = (role) => {
+    setTargetRole(role);
+    localStorage.setItem('apex_target_role', role);
+  };
 
   const interviewCount = summary?.metrics?.interviewCount ?? 0;
   const resumeCount = summary?.metrics?.resumeAnalyses ?? 0;
@@ -65,6 +88,100 @@ export default function DashboardPage() {
         >
           <AlertCircleIcon className="w-5 h-5 flex-shrink-0" />
           <span>{error}</span>
+        </div>
+      )}
+
+      {/* Onboarding Welcome / Guided First-Step Wizard */}
+      {showOnboarding && !loading && (
+        <div className="card-surface border-accent-primary/30 bg-accent-primary/5 space-y-4">
+          <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 border-b border-border-subtle pb-3">
+            <div className="flex items-center gap-2.5">
+              <span className="flex h-7 w-7 items-center justify-center rounded-lg bg-accent-primary/10 border border-accent-primary/20 text-accent-primary">
+                <SparklesIcon className="w-4 h-4" />
+              </span>
+              <div>
+                <h2 className="text-sm font-semibold text-text-primary">
+                  Welcome to Apex Prep — Quick Setup
+                </h2>
+                <p className="text-xs text-text-secondary">
+                  Complete these 2 steps to calibrate your AI practice sessions and baseline heuristics.
+                </p>
+              </div>
+            </div>
+
+            <button
+              type="button"
+              onClick={dismissOnboarding}
+              className="text-xs text-text-muted hover:text-text-primary transition-colors self-start sm:self-auto"
+              aria-label="Dismiss onboarding guide"
+            >
+              Dismiss
+            </button>
+          </div>
+
+          <div className="grid grid-cols-1 md:grid-cols-2 gap-4 pt-1">
+            {/* Step 1: Target Position Calibration */}
+            <div className="rounded-lg border border-border-subtle bg-bg-surface p-4 space-y-3 flex flex-col justify-between">
+              <div className="space-y-1.5">
+                <span className="text-[11px] font-bold uppercase tracking-wider text-accent-primary">
+                  Step 1 • Target Role Focus
+                </span>
+                <p className="text-xs text-text-secondary">
+                  Select your primary career track for tailored technical questions and ATS keyword models:
+                </p>
+                <div className="flex flex-wrap gap-1.5 pt-1">
+                  {['Software Engineer', 'Frontend Engineer', 'Backend Engineer', 'Product Manager'].map(
+                    (r) => (
+                      <button
+                        key={r}
+                        type="button"
+                        onClick={() => handleRoleSave(r)}
+                        className={`rounded-md px-2 py-1 text-xs font-medium border transition-all ${
+                          targetRole === r
+                            ? 'border-accent-primary bg-accent-primary/15 text-accent-primary font-semibold'
+                            : 'border-border-subtle bg-bg-secondary text-text-secondary hover:text-text-primary'
+                        }`}
+                      >
+                        {r}
+                      </button>
+                    )
+                  )}
+                </div>
+              </div>
+              <div className="text-[11px] text-text-muted">
+                Active Focus: <strong className="text-text-primary">{targetRole}</strong>
+              </div>
+            </div>
+
+            {/* Step 2: Establish Baseline */}
+            <div className="rounded-lg border border-border-subtle bg-bg-surface p-4 space-y-3 flex flex-col justify-between">
+              <div className="space-y-1.5">
+                <span className="text-[11px] font-bold uppercase tracking-wider text-accent-cyan">
+                  Step 2 • Baseline Evaluation
+                </span>
+                <p className="text-xs text-text-secondary">
+                  Start an interactive mock interview or evaluate your current resume to record your initial score baseline.
+                </p>
+              </div>
+
+              <div className="flex items-center gap-2 pt-1">
+                <Link
+                  href="/mock-interview"
+                  className="btn-primary text-xs !py-1.5 flex-1 justify-center"
+                >
+                  <MicIcon className="w-3.5 h-3.5" />
+                  Try Interview Studio
+                </Link>
+                <Link
+                  href="/resume-analyzer"
+                  className="btn-secondary text-xs !py-1.5 flex-1 justify-center"
+                >
+                  <FileTextIcon className="w-3.5 h-3.5" />
+                  Upload Resume
+                </Link>
+              </div>
+            </div>
+          </div>
         </div>
       )}
 

@@ -1,7 +1,7 @@
 'use client';
 
-import React, { useState } from 'react';
-import { apiFetch } from '../../lib/api';
+import React, { useState, useEffect } from 'react';
+import { apiFetch, requireAuth } from '../../lib/api';
 import {
   FileTextIcon,
   UploadCloudIcon,
@@ -9,6 +9,7 @@ import {
   CheckCircleIcon,
   SparklesIcon,
   ShieldCheckIcon,
+  ClockIcon,
 } from '../../components/Icons';
 
 export default function ResumeAnalyzerPage() {
@@ -18,6 +19,25 @@ export default function ResumeAnalyzerPage() {
   const [file, setFile] = useState(null);
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState('');
+  const [history, setHistory] = useState([]);
+  const [showHistory, setShowHistory] = useState(false);
+
+  useEffect(() => {
+    // Read cached target role if chosen in onboarding
+    const savedRole = localStorage.getItem('apex_target_role');
+    if (savedRole) setRole(savedRole);
+
+    // Fetch existing historical evaluations from activity/summary
+    if (typeof window !== 'undefined' && localStorage.getItem('apex_token')) {
+      apiFetch('/feedback/summary')
+        .then((data) => {
+          if (data && Array.isArray(data.resumes)) {
+            setHistory(data.resumes);
+          }
+        })
+        .catch(() => {});
+    }
+  }, []);
 
   async function analyze(body) {
     if (loading) return;
@@ -29,6 +49,11 @@ export default function ResumeAnalyzerPage() {
       const res = await apiFetch('/resume/analyze', { method: 'POST', body });
       if (res && typeof res.overallScore === 'number') {
         setResult(res);
+        // Refresh history list with latest entry
+        setHistory((prev) => [
+          { score: res.overallScore, created_at: new Date().toISOString() },
+          ...prev,
+        ]);
       } else {
         setError(res?.error || 'Failed to analyze resume. Please try again.');
       }
@@ -89,19 +114,77 @@ export default function ResumeAnalyzerPage() {
         </div>
       </div>
 
-      {/* Target Role Selector */}
-      <div className="card-surface space-y-2">
-        <label htmlFor="target-role" className="block text-xs font-semibold text-text-secondary">
-          Target Role or Job Title
-        </label>
-        <input
-          id="target-role"
-          className="input-field text-sm"
-          placeholder="e.g., Senior Full Stack Engineer"
-          value={role}
-          onChange={(e) => setRole(e.target.value)}
-        />
+      {/* Target Role Selector & Version History Bar */}
+      <div className="flex flex-col sm:flex-row items-stretch sm:items-center justify-between gap-4 card-surface !py-4">
+        <div className="flex-1 space-y-1">
+          <label htmlFor="target-role" className="block text-xs font-semibold text-text-secondary">
+            Target Role or Job Title
+          </label>
+          <input
+            id="target-role"
+            className="input-field text-sm"
+            placeholder="e.g., Senior Full Stack Engineer"
+            value={role}
+            onChange={(e) => setRole(e.target.value)}
+          />
+        </div>
+
+        {history.length > 0 && (
+          <div className="flex items-center gap-2 self-end sm:self-auto pt-2 sm:pt-4">
+            <button
+              type="button"
+              onClick={() => setShowHistory(!showHistory)}
+              className="btn-secondary text-xs !py-2"
+              title="Toggle historical evaluations"
+              aria-label="Toggle historical evaluations"
+            >
+              <ClockIcon className="w-3.5 h-3.5 text-accent-cyan" />
+              <span>Prior Evaluations ({history.length})</span>
+            </button>
+          </div>
+        )}
       </div>
+
+      {/* Historical Submissions Dropdown / Drawer */}
+      {showHistory && history.length > 0 && (
+        <div className="card-surface border-accent-cyan/20 bg-accent-cyan/5 space-y-3">
+          <div className="flex items-center justify-between border-b border-border-subtle pb-2">
+            <div className="flex items-center gap-2">
+              <ClockIcon className="w-4 h-4 text-accent-cyan" />
+              <h2 className="text-xs font-semibold uppercase tracking-wider text-text-primary">
+                Historical Resume Evaluations
+              </h2>
+            </div>
+            <span className="text-[11px] text-text-muted">
+              {history.length} logged record{history.length === 1 ? '' : 's'}
+            </span>
+          </div>
+
+          <div className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 gap-3">
+            {history.slice(0, 6).map((h, idx) => (
+              <div
+                key={idx}
+                className="rounded-lg border border-border-subtle bg-bg-surface p-3 space-y-1 text-xs"
+              >
+                <div className="flex items-center justify-between">
+                  <span className="font-semibold text-accent-cyan text-sm">
+                    {Math.round(Number(h.score || 0))} / 100
+                  </span>
+                  <span className="text-[10px] text-text-muted">
+                    {new Date(h.created_at).toLocaleDateString(undefined, {
+                      month: 'short',
+                      day: 'numeric',
+                    })}
+                  </span>
+                </div>
+                <p className="text-[11px] text-text-secondary truncate">
+                  {idx === 0 ? 'Most Recent Analysis' : `Prior Evaluation #${history.length - idx}`}
+                </p>
+              </div>
+            ))}
+          </div>
+        </div>
+      )}
 
       {/* Input Options Grid */}
       <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
