@@ -10,9 +10,9 @@ Write-Host ""
 Write-Host "Checking prerequisites..." -ForegroundColor Yellow
 try {
     $nodeVersion = node --version
-    Write-Host "✓ Node.js $nodeVersion detected" -ForegroundColor Green
+    Write-Host "[OK] Node.js $nodeVersion detected" -ForegroundColor Green
 } catch {
-    Write-Host "✗ Node.js is not installed!" -ForegroundColor Red
+    Write-Host "[X] Node.js is not installed!" -ForegroundColor Red
     Write-Host "  Please install Node.js from https://nodejs.org/" -ForegroundColor Yellow
     exit 1
 }
@@ -20,9 +20,9 @@ try {
 # Check if npm is available
 try {
     $npmVersion = npm --version
-    Write-Host "✓ npm $npmVersion detected" -ForegroundColor Green
+    Write-Host "[OK] npm $npmVersion detected" -ForegroundColor Green
 } catch {
-    Write-Host "✗ npm is not available!" -ForegroundColor Red
+    Write-Host "[X] npm is not available!" -ForegroundColor Red
     exit 1
 }
 
@@ -36,12 +36,12 @@ Push-Location backend
 try {
     npm install
     if ($LASTEXITCODE -eq 0) {
-        Write-Host "✓ Backend dependencies installed successfully" -ForegroundColor Green
+        Write-Host "[OK] Backend dependencies installed successfully" -ForegroundColor Green
     } else {
         throw "npm install failed for backend"
     }
 } catch {
-    Write-Host "✗ Failed to install backend dependencies" -ForegroundColor Red
+    Write-Host "[X] Failed to install backend dependencies" -ForegroundColor Red
     Pop-Location
     exit 1
 }
@@ -55,12 +55,12 @@ Push-Location frontend
 try {
     npm install
     if ($LASTEXITCODE -eq 0) {
-        Write-Host "✓ Frontend dependencies installed successfully" -ForegroundColor Green
+        Write-Host "[OK] Frontend dependencies installed successfully" -ForegroundColor Green
     } else {
         throw "npm install failed for frontend"
     }
 } catch {
-    Write-Host "✗ Failed to install frontend dependencies" -ForegroundColor Red
+    Write-Host "[X] Failed to install frontend dependencies" -ForegroundColor Red
     Pop-Location
     exit 1
 }
@@ -68,7 +68,7 @@ Pop-Location
 
 Write-Host ""
 Write-Host "========================================" -ForegroundColor Cyan
-Write-Host "  Installation Complete! ✓" -ForegroundColor Green
+Write-Host "  Installation Complete!" -ForegroundColor Green
 Write-Host "========================================" -ForegroundColor Cyan
 Write-Host ""
 Write-Host "Next steps:" -ForegroundColor Yellow

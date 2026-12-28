@@ -10,14 +10,14 @@ $currentPath = Get-Location
 
 # Start Backend in new window
 Write-Host "Starting Backend Server..." -ForegroundColor Yellow
-Start-Process powershell -ArgumentList "-NoExit", "-Command", "cd '$currentPath\backend'; Write-Host 'Backend Server Starting...' -ForegroundColor Green; npm run dev"
+Start-Process powershell -ArgumentList "-ExecutionPolicy Bypass -NoExit -Command `"Set-Location '$currentPath\backend'; Write-Host 'Backend Server Starting...' -ForegroundColor Green; npm run dev`""
 
 # Wait a bit for backend to initialize
 Start-Sleep -Seconds 2
 
 # Start Frontend in new window
 Write-Host "Starting Frontend Server..." -ForegroundColor Yellow
-Start-Process powershell -ArgumentList "-NoExit", "-Command", "cd '$currentPath\frontend'; Write-Host 'Frontend Server Starting...' -ForegroundColor Green; npm run dev"
+Start-Process powershell -ArgumentList "-ExecutionPolicy Bypass -NoExit -Command `"Set-Location '$currentPath\frontend'; Write-Host 'Frontend Server Starting...' -ForegroundColor Green; npm run dev`""
 
 Write-Host ""
 Write-Host "========================================" -ForegroundColor Cyan
