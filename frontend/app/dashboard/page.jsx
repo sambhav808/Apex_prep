@@ -1,8 +1,9 @@
 'use client';
 
-import React, { useEffect, useState } from 'react';
+import React, { useEffect, useMemo, useState } from 'react';
 import Link from 'next/link';
 import { apiFetch, requireAuth } from '../../lib/api';
+import { useToast } from '../../context/ToastContext';
 import {
   TrendingUpIcon,
   FileTextIcon,
@@ -11,9 +12,53 @@ import {
   AlertCircleIcon,
   CheckCircleIcon,
   SparklesIcon,
+  ClockIcon,
 } from '../../components/Icons';
 
+const DAILY_CHALLENGES = {
+  'Software Engineer': [
+    'Describe a time you diagnosed and resolved a subtle performance bottleneck in production. What metrics guided you?',
+    'How do you design an idempotent REST API for payments or critical state transitions?',
+    'Tell me about a technical disagreement with a teammate. How did you reach consensus?',
+    'Explain how you would debug a memory leak in a long-running Node.js or JVM service.',
+    'Describe a system you refactored to reduce technical debt without halting feature delivery.',
+  ],
+  'Frontend Engineer': [
+    'How do you diagnose and fix unnecessary re-renders in a complex React application?',
+    'Describe how you ensure keyboard accessibility and screen-reader support in custom interactive widgets.',
+    'Explain the trade-offs between server-side rendering, static generation, and client-side hydration.',
+    'Tell me about a time you improved Core Web Vitals (LCP, INP, CLS) on a production web app.',
+    'How do you structure client-side state and caching for optimistic UI updates?',
+  ],
+  'Backend Engineer': [
+    'How do you design a rate limiter that scales across multiple application instances?',
+    'Describe a database indexing or query optimization you implemented that dramatically improved latency.',
+    'Explain how you handle distributed failures, retries, and dead-letter queues in event-driven systems.',
+    'Tell me about a schema migration you ran on a large live table with zero downtime.',
+    'How do you balance consistency and availability when designing a multi-region service?',
+  ],
+  'Product Manager': [
+    'Tell me about a time you had to deprioritize a popular stakeholder request. How did you communicate the decision?',
+    'How do you define and validate success metrics for a newly launched feature in its first 30 days?',
+    'Describe a product bet that failed. What did you learn and how did it change your process?',
+    'Walk me through how you would prioritize an engineering roadmap with competing growth and reliability goals.',
+    'How do you gather qualitative user insights without introducing confirmation bias?',
+  ],
+};
+
+function getDailyChallenge(role) {
+  const pool = DAILY_CHALLENGES[role] || DAILY_CHALLENGES['Software Engineer'];
+  const now = new Date();
+  const dayKey = `${now.getUTCFullYear()}-${now.getUTCMonth() + 1}-${now.getUTCDate()}`;
+  const hash = dayKey.split('').reduce((acc, ch) => acc + ch.charCodeAt(0), 0);
+  return {
+    prompt: pool[hash % pool.length],
+    dateLabel: now.toLocaleDateString(undefined, { month: 'short', day: 'numeric' }),
+  };
+}
+
 export default function DashboardPage() {
+  const { addToast } = useToast();
   const [summary, setSummary] = useState(null);
   const [error, setError] = useState('');
   const [loading, setLoading] = useState(true);
@@ -44,12 +89,24 @@ export default function DashboardPage() {
   const dismissOnboarding = () => {
     setShowOnboarding(false);
     localStorage.setItem('apex_onboarding_dismissed', 'true');
+    addToast({
+      title: 'Setup Dismissed',
+      message: 'You can always update your target role from the Interview Studio.',
+      type: 'info',
+    });
   };
 
   const handleRoleSave = (role) => {
     setTargetRole(role);
     localStorage.setItem('apex_target_role', role);
+    addToast({
+      title: 'Target Role Updated',
+      message: `Calibrated practice focus to ${role}.`,
+      type: 'success',
+    });
   };
+
+  const dailyChallenge = useMemo(() => getDailyChallenge(targetRole), [targetRole]);
 
   const interviewCount = summary?.metrics?.interviewCount ?? 0;
   const resumeCount = summary?.metrics?.resumeAnalyses ?? 0;
@@ -269,6 +326,32 @@ export default function DashboardPage() {
               <Link href="/jobs" className="btn-secondary w-full text-xs justify-center">
                 Explore Job Matches
                 <ArrowRightIcon className="w-3.5 h-3.5" />
+              </Link>
+            </div>
+          </div>
+
+          {/* Daily Practice Challenge */}
+          <div className="card-surface border-accent-cyan/25 bg-accent-cyan/5 flex flex-col md:flex-row md:items-center justify-between gap-6">
+            <div className="space-y-2 max-w-2xl">
+              <div className="flex flex-wrap items-center gap-2">
+                <span className="inline-flex items-center gap-1.5 rounded-full border border-accent-cyan/30 bg-accent-cyan/10 px-2.5 py-0.5 text-[11px] font-semibold text-accent-cyan">
+                  <ClockIcon className="w-3 h-3" />
+                  Daily Practice Challenge • {dailyChallenge.dateLabel}
+                </span>
+                <span className="text-xs text-text-muted">Focus: {targetRole}</span>
+              </div>
+              <p className="text-sm sm:text-base font-medium text-text-primary leading-relaxed">
+                “{dailyChallenge.prompt}”
+              </p>
+            </div>
+
+            <div className="flex-shrink-0">
+              <Link
+                href={`/mock-interview?role=${encodeURIComponent(targetRole)}&prompt=${encodeURIComponent(dailyChallenge.prompt)}`}
+                className="btn-primary text-xs whitespace-nowrap"
+              >
+                <MicIcon className="w-3.5 h-3.5" />
+                Practice Today&apos;s Prompt
               </Link>
             </div>
           </div>

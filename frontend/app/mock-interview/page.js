@@ -2,6 +2,7 @@
 
 import React, { useEffect, useState, useRef, useCallback } from 'react';
 import { apiFetch } from '../../lib/api';
+import { useToast } from '../../context/ToastContext';
 import useSpeechToText from '../../hooks/useSpeechToText';
 import {
   MicIcon,
@@ -13,6 +14,7 @@ import {
 } from '../../components/Icons';
 
 export default function MockInterviewPage() {
+  const { addToast } = useToast();
   const [role, setRole] = useState('Software Engineer');
   const [questions, setQuestions] = useState([]);
   const [question, setQuestion] = useState('');
@@ -29,6 +31,24 @@ export default function MockInterviewPage() {
   const videoRef = useRef(null);
   const mediaRecorderRef = useRef(null);
   const [recordedChunks, setRecordedChunks] = useState([]);
+
+  useEffect(() => {
+    if (typeof window === 'undefined') return;
+    const params = new URLSearchParams(window.location.search);
+    const urlRole = params.get('role');
+    const urlPrompt = params.get('prompt');
+    const savedRole = localStorage.getItem('apex_target_role');
+
+    if (urlRole) {
+      setRole(urlRole);
+    } else if (savedRole) {
+      setRole(savedRole);
+    }
+
+    if (urlPrompt) {
+      setQuestion(urlPrompt);
+    }
+  }, []);
 
   useEffect(() => {
     if (isCameraOn && mediaStream && videoRef.current) {
@@ -110,13 +130,18 @@ export default function MockInterviewPage() {
 
         const res = await apiFetch('/interview/answer', { method: 'POST', body });
         setResult(res);
+        addToast({
+          title: 'Answer Evaluated',
+          message: `Overall score: ${Math.round((res?.overall || 0) * 100)}%`,
+          type: 'success',
+        });
       } catch (e) {
         setError(e?.message || 'Answer evaluation failed');
       } finally {
         setAnalyzing(false);
       }
     },
-    [question, role, transcript, answer]
+    [question, role, transcript, answer, addToast]
   );
 
   const generateQuestions = async () => {

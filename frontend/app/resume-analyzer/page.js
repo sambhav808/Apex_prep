@@ -1,7 +1,8 @@
 'use client';
 
 import React, { useState, useEffect } from 'react';
-import { apiFetch, requireAuth } from '../../lib/api';
+import { apiFetch } from '../../lib/api';
+import { useToast } from '../../context/ToastContext';
 import {
   FileTextIcon,
   UploadCloudIcon,
@@ -13,6 +14,7 @@ import {
 } from '../../components/Icons';
 
 export default function ResumeAnalyzerPage() {
+  const { addToast } = useToast();
   const [text, setText] = useState('');
   const [role, setRole] = useState('Software Engineer');
   const [result, setResult] = useState(null);
@@ -54,6 +56,11 @@ export default function ResumeAnalyzerPage() {
           { score: res.overallScore, created_at: new Date().toISOString() },
           ...prev,
         ]);
+        addToast({
+          title: 'Evaluation Complete',
+          message: `Heuristic score: ${Math.round(res.overallScore)} / 100`,
+          type: 'success',
+        });
       } else {
         setError(res?.error || 'Failed to analyze resume. Please try again.');
       }

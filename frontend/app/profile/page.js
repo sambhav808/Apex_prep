@@ -4,14 +4,15 @@ import React, { useEffect, useState } from 'react';
 import Image from 'next/image';
 import Link from 'next/link';
 import { apiFetch, requireAuth, setUser } from '../../lib/api';
+import { useToast } from '../../context/ToastContext';
 import {
   UserIcon,
   CheckCircleIcon,
   AlertCircleIcon,
-  MapPinIcon,
 } from '../../components/Icons';
 
 export default function ProfilePage() {
+  const { addToast } = useToast();
   const [form, setForm] = useState({
     name: '',
     bio: '',
@@ -58,11 +59,20 @@ export default function ProfilePage() {
       if (res && !res.error) {
         setUser(res);
         setStatus('Profile saved successfully.');
+        addToast({
+          title: 'Profile Updated',
+          message: 'Your coaching identity and summary have been saved.',
+          type: 'success',
+        });
       } else {
-        setStatus(res?.error || 'Failed to update profile.');
+        const msg = res?.error || 'Failed to update profile.';
+        setStatus(msg);
+        addToast({ title: 'Update Failed', message: msg, type: 'error' });
       }
     } catch (err) {
-      setStatus(err.message || 'Error updating profile.');
+      const msg = err.message || 'Error updating profile.';
+      setStatus(msg);
+      addToast({ title: 'Update Failed', message: msg, type: 'error' });
     } finally {
       setSaving(false);
     }

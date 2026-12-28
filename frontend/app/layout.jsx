@@ -4,6 +4,7 @@ import UserMenu from '../components/UserMenu';
 import ThemeToggle from '../components/ThemeToggle';
 import { UserProvider } from '../context/UserContext';
 import { ThemeProvider } from '../context/ThemeContext';
+import { ToastProvider } from '../context/ToastContext';
 import { SparklesIcon } from '../components/Icons';
 
 export const metadata = {
@@ -20,6 +21,7 @@ export default function RootLayout({ children }) {
       <body className="min-h-screen bg-bg-primary text-text-primary antialiased font-sans flex flex-col">
         <ThemeProvider>
           <UserProvider>
+            <ToastProvider>
             {/* Accessibility: Skip to main content link for screen-readers and keyboard users */}
             <a
               href="#main-content"
@@ -123,6 +125,7 @@ export default function RootLayout({ children }) {
                 </p>
               </div>
             </footer>
+            </ToastProvider>
           </UserProvider>
         </ThemeProvider>
       </body>
